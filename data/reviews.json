@@ -1,0 +1,18 @@
+[
+  {
+    "id": "fcbe6f8a-7325-4223-b7cc-ed442cbbcda8",
+    "companyName": "Star Chain Labs",
+    "pros": "alll ok",
+    "cons": "annfdj",
+    "rating": 3,
+    "createdAt": "2026-12-16T17:18:48.125Z"
+  },
+  {
+    "id": "28a33aff-081a-4c8c-b797-22034902e9e9",
+    "companyName": "Star Chain Labs",
+    "pros": "all good",
+    "cons": "all bad",
+    "rating": 2,
+    "createdAt": "2026-12-16T17:18:23.803Z"
+  }
+]
