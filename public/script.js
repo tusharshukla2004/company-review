@@ -14,6 +14,7 @@ function makeReviewCard(review) {
   const company = document.createElement("div");
   const companyName = document.createElement("h3");
   companyName.textContent = review.companyName;
+
   const date = document.createElement("p");
   date.className = "review-date";
   date.textContent = new Date(review.createdAt).toLocaleDateString();
@@ -29,10 +30,13 @@ function makeReviewCard(review) {
   for (const [title, text] of [["Pros", review.pros], ["Cons", review.cons]]) {
     const detail = document.createElement("section");
     detail.className = "review-detail";
+
     const heading = document.createElement("h4");
     heading.textContent = title;
+
     const paragraph = document.createElement("p");
     paragraph.textContent = text;
+
     detail.append(heading, paragraph);
     card.append(detail);
   }
@@ -52,8 +56,10 @@ async function loadReviews() {
 
     const reviews = await response.json();
     reviewsList.replaceChildren(...reviews.map(makeReviewCard));
-    reviewCount.textContent = `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`;
-    reviewsMessage.textContent = reviews.length ? "" : "No reviews yet. Be the first to add one.";
+    reviewCount.textContent =
+      `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`;
+    reviewsMessage.textContent =
+      reviews.length ? "" : "No reviews yet. Be the first to add one.";
   } catch (error) {
     reviewsMessage.textContent = error.message;
     reviewsMessage.classList.add("error");

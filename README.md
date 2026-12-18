@@ -13,6 +13,15 @@ Do not open `public/index.html` directly: the page needs the Node.js server for 
 
 ## What happens when you submit a review?
 
-1. `public/app.js` reads the form and sends a JSON `POST` request to `/api/reviews`.
-2. `server.js` checks the fields and adds the review to `data/reviews.json`.
-3. The page requests the reviews with `GET /api/reviews` and renders them.
+1. `public/script.js` reads the form and sends a JSON `POST` request to `/api/reviews`.
+2. `routes/reviewRoutes.js` maps the request to `controllers/reviewController.js`.
+3. The controller validates the input and delegates data operations to `models/reviewModel.js`.
+4. The model reads or adds the review in `data/reviews.json`.
+5. The page requests the reviews with `GET /api/reviews` and renders them.
+
+## Project structure
+
+- **View:** `public/index.html`, `public/styles.css`, and `public/script.js` render the browser UI.
+- **Controller:** `controllers/reviewController.js` handles validation and JSON file operations.
+- **Routes:** `routes/reviewRoutes.js` connects `/api/reviews` endpoints to the controller.
+- **Server:** `server.js` configures Express and starts the app.
