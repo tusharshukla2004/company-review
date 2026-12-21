@@ -1,8 +1,12 @@
 const reviewForm = document.querySelector("#review-form");
+const formTitle = document.querySelector("#form-title");
+const submitButton = reviewForm.querySelector('button[type="submit"]');
 const formMessage = document.querySelector("#form-message");
 const reviewsMessage = document.querySelector("#reviews-message");
 const reviewsList = document.querySelector("#reviews-list");
 const reviewCount = document.querySelector("#review-count");
+
+let editingReviewId = null;
 
 function makeReviewCard(review) {
   const card = document.createElement("article");
@@ -41,7 +45,60 @@ function makeReviewCard(review) {
     card.append(detail);
   }
 
+  const actions = document.createElement("div");
+  actions.className = "review-actions";
+
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.className = "action-button";
+  editButton.textContent = "Edit";
+  editButton.addEventListener("click", () => startEditing(review));
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "action-button delete";
+  deleteButton.textContent = "Delete";
+  deleteButton.addEventListener("click", () => deleteReview(review.id));
+
+  actions.append(editButton, deleteButton);
+  card.append(actions);
+
   return card;
+}
+
+function startEditing(review) {
+  editingReviewId = review.id;
+  reviewForm.elements.companyName.value = review.companyName;
+  reviewForm.elements.pros.value = review.pros;
+  reviewForm.elements.cons.value = review.cons;
+  const ratingInput = reviewForm.querySelector(`input[name="rating"][value="${review.rating}"]`);
+  if (ratingInput) {
+    ratingInput.checked = true;
+  }
+  formTitle.textContent = "Edit review";
+  submitButton.textContent = "Update review";
+  formMessage.textContent = "";
+  formMessage.classList.remove("error");
+  reviewForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function deleteReview(id) {
+  try {
+    const response = await fetch(`/api/reviews/${id}`, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error("Could not delete the review.");
+    }
+    if (editingReviewId === id) {
+      editingReviewId = null;
+      reviewForm.reset();
+      formTitle.textContent = "Add a review";
+      submitButton.textContent = "Submit review";
+    }
+    await loadReviews();
+  } catch (error) {
+    reviewsMessage.textContent = error.message;
+    reviewsMessage.classList.add("error");
+  }
 }
 
 async function loadReviews() {
@@ -83,8 +140,11 @@ reviewForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
 
   try {
-    const response = await fetch("/api/reviews", {
-      method: "POST",
+    const url = editingReviewId ? `/api/reviews/${editingReviewId}` : "/api/reviews";
+    const method = editingReviewId ? "PUT" : "POST";
+
+    const response = await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(review)
     });
@@ -94,8 +154,14 @@ reviewForm.addEventListener("submit", async (event) => {
       throw new Error(result.message || "Could not submit the review.");
     }
 
+    const wasEditing = Boolean(editingReviewId);
+    editingReviewId = null;
     reviewForm.reset();
-    formMessage.textContent = "Review submitted successfully.";
+    formTitle.textContent = "Add a review";
+    submitButton.textContent = "Submit review";
+    formMessage.textContent = wasEditing
+      ? "Review updated successfully."
+      : "Review submitted successfully.";
     await loadReviews();
   } catch (error) {
     formMessage.textContent = error.message;

@@ -5,5 +5,7 @@ const router = express.Router();
 
 router.get("/", reviewController.getReviews);
 router.post("/", reviewController.createReview);
+router.put("/:id", reviewController.updateReview);
+router.delete("/:id", reviewController.deleteReview);
 
 module.exports = router;
